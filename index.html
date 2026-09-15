@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fast Report HD - Sistem Kolase & Arsip Kebun Dinas NTT</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Space+Grotesk:wght@600;700;800&family=Cinzel:wght@700;800;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#16a34a',
+              600: '#11592f',
+              700: '#0d4725',
+              800: '#09361c',
+              900: '#052211',
+              navy: '#0b1f14',
+              gold: '#b3852b',
+              goldLight: '#f59e0b',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+            grotesk: ['"Space Grotesk"', 'sans-serif'],
+            cinzel: ['"Cinzel"', 'serif'],
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'scale-up': 'scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'pulse-subtle': 'pulseSubtle 2.5s infinite ease-in-out',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(8px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            scaleUp: {
+              '0%': { transform: 'scale(0.96)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            pulseSubtle: {
+              '0%, 100%': { transform: 'scale(1)' },
+              '50%': { transform: 'scale(1.02)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f2; }
+    ::-webkit-scrollbar-thumb { background: #16a34a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #11592f; }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .btn-press:active {
+      transform: scale(0.97);
+    }
+
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(60deg, transparent, rgba(255,255,255,0.25), transparent);
+      transform: rotate(30deg);
+      transition: all 0.75s ease;
+      opacity: 0;
+    }
+    .btn-shimmer:hover::after {
+      left: 100%;
+      opacity: 1;
+    }
+    #canvas {
+      cursor: grab;
+      touch-action: none;
+    }
+    #canvas.dragging {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50/70 via-slate-50 to-teal-50/50 font-sans text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+<!-- ========================================== -->
+<!-- 1. LOGIN MODAL OVERLAY                     -->
+<!-- ========================================== -->
+<div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-900/75 backdrop-blur-md transition-all duration-500">
+  <div class="glass-card w-full max-w-lg p-8 sm:p-10 rounded-3xl shadow-2xl border border-white/60 relative overflow-hidden animate-scale-up">
+    <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-brand-700 via-brand-500 to-brand-gold"></div>
+
+    <div class="flex items-center justify-center gap-6 mb-6">
+      <img src="logofix.png" alt="Pemprov NTT" class="h-16 w-auto drop-shadow-md hover:scale-105 transition-transform duration-300" onerror="this.style.display='none'">
+      <div class="w-px h-10 bg-slate-200"></div>
+      <img src="bundinas.png.jpeg" alt="UPTD Kebun Dinas" class="h-16 w-auto drop-shadow-md hover:scale-105 transition-transform duration-300" onerror="this.style.display='none'">
+    </div>
+
+    <div class="text-center mb-6">
+      <span class="inline-block px-3 py-1 bg-brand-100 text-brand-700 text-xs font-bold tracking-wider uppercase rounded-full mb-2">Pemerintah Provinsi NTT</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-900 tracking-tight">FAST REPORT</h2>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Sistem Pembuatan Kolase Laporan & Pengarsipan</p>
+    </div>
+
+    <div class="grid grid-cols-2 p-1.5 bg-slate-100/80 rounded-2xl mb-6 border border-slate-200/60">
+      <button id="tabPegawai" onclick="switchLoginTab('pegawai')" class="py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 bg-white text-brand-800 shadow-sm">
+        Petugas Kebun
+      </button>
+      <button id="tabAdmin" onclick="switchLoginTab('admin')" class="py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 text-slate-500 hover:text-brand-700">
+        Admin Dinas
+      </button>
+    </div>
+
+    <div id="formPegawai" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-brand-800 mb-1.5">Pilih Kebun Dinas</label>
+        <div class="relative">
+          <select id="loginGarden" class="w-full px-4 py-3 bg-white/90 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all appearance-none pr-10 cursor-pointer shadow-sm">
+            <option value="UPTD PKDLHP Sie Pengelolaan Kebun Dinas">UPTD PKDLHP Sie Pengelolaan Kebun Dinas</option>
+            <option value="Kebun Induk Kelapa Tilong Kab. Kupang">Kebun Induk Kelapa Tilong Kab. Kupang</option>
+            <option value="Kebun Dinas Oeteta Kab. Kupang">Kebun Dinas Oeteta Kab. Kupang</option>
+            <option value="Kebun Dinas Eban Kab. TTU">Kebun Dinas Eban Kab. TTU</option>
+            <option value="Kebun Dinas Otvai Kab. Alor">Kebun Dinas Otvai Kab. Alor</option>
+            <option value="Kebun Dinas Mainang Kab. Alor">Kebun Dinas Mainang Kab. Alor</option>
+            <option value="Kebun Dinas Wairklau Kab. Sikka">Kebun Dinas Wairklau Kab. Sikka</option>
+            <option value="Kebun Dinas Detubapa Kab. Ende">Kebun Dinas Detubapa Kab. Ende</option>
+            <option value="Kebun Dinas Anakoli Kab. Nagekeo">Kebun Dinas Anakoli Kab. Nagekeo</option>
+            <option value="Kebun Dinas Pinis Kab. Manggarai Timur">Pinis Kab. Manggarai Timur</option>
+            <option value="Kebun Dinas Roe Kab. Manggarai Barat">Roe Kab. Manggarai Barat</option>
+            <option value="Kebun Dinas Waikadada Kab. Sumba Barat Daya">Waikadada SBD</option>
+            <option value="Kebun Dinas Hameli Kab. Sumba Barat Daya">Hameli SBD</option>
+          </select>
+          <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-slate-400">
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-brand-800 mb-1.5">Kata Sandi Kebun</label>
+        <input type="password" id="passPegawai" placeholder="Masukkan kata sandi kebun" class="w-full px-4 py-3 bg-white/90 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm">
+      </div>
+    </div>
+
+    <div id="formAdmin" class="space-y-4 hidden">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-brand-800 mb-1.5">Username Admin</label>
+        <input type="text" id="userAdmin" placeholder="admin" class="w-full px-4 py-3 bg-white/90 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-brand-800 mb-1.5">Password Admin</label>
+        <input type="password" id="passAdmin" placeholder="admin123" class="w-full px-4 py-3 bg-white/90 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm">
+      </div>
+    </div>
+
+    <button onclick="processLogin()" class="btn-shimmer btn-press w-full mt-6 py-3.5 px-6 rounded-xl bg-gradient-to-r from-brand-700 to-brand-600 hover:from-brand-800 hover:to-brand-700 text-white font-bold text-sm tracking-wide shadow-lg shadow-brand-700/30 hover:shadow-xl hover:shadow-brand-700/40 transition-all duration-300 flex items-center justify-center gap-2">
+      <span>Masuk ke Aplikasi</span>
+      <i data-lucide="arrow-right" class="w-4 h-4"></i>
+    </button>
+
+    <div id="loginStatus" class="hidden mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center animate-fade-in"></div>
+
+    <div class="mt-6 p-4 rounded-xl bg-emerald-50/60 border border-emerald-100 text-xs text-emerald-900/80 leading-relaxed flex items-start gap-2.5">
+      <i data-lucide="info" class="w-4 h-4 text-brand-600 flex-shrink-0 mt-0.5"></i>
+      <div>
+        <span class="font-bold text-brand-800">Petunjuk Masuk:</span><br>
+        • Admin: <code class="px-1.5 py-0.5 bg-emerald-100 rounded text-brand-900 font-mono">admin</code> / <code class="px-1.5 py-0.5 bg-emerald-100 rounded text-brand-900 font-mono">Masukan password yang diberikan</code><br>
+        • Petugas: Masukkan password yang telah diberikan untuk masing-masing kebun
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 2. MAIN APPLICATION WORKSPACE             -->
+<!-- ========================================== -->
+<div class="flex-1 flex flex-col lg:flex-row min-h-screen">
+
+  <!-- LEFT CONTROL SIDEBAR -->
+  <aside class="w-full lg:w-[480px] xl:w-[520px] bg-white/95 backdrop-blur-lg border-r border-slate-200/80 flex flex-col p-6 sm:p-8 lg:h-screen lg:overflow-y-auto shadow-sm">
+    
+    <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/60 border border-emerald-100 mb-6 shadow-sm">
+      <img src="logofix.png" alt="Pemprov NTT" class="h-10 w-auto" onerror="this.style.display='none'">
+      <div class="w-px h-8 bg-emerald-200"></div>
+      <img src="bundinas.png.jpeg" alt="Kebun Dinas" class="h-10 w-auto" onerror="this.style.display='none'">
+      <div class="text-[11px] font-bold text-brand-900 leading-tight">
+        DINAS PERTANIAN &amp; KETAHANAN PANGAN
+        <span class="block text-[10px] font-medium text-emerald-700">Provinsi Nusa Tenggara Timur</span>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h1 class="text-xl font-extrabold text-brand-900 tracking-tight flex items-center gap-2">
+          <span>FAST REPORT</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-700 border border-brand-200">v3.2 HD</span>
+        </h1>
+        <p class="text-xs text-slate-500 mt-0.5">Sistem Pembuat Kolase Laporan &amp; Arsip</p>
+      </div>
+      <button onclick="logout()" title="Keluar Akun" class="btn-press p-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 transition-colors">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Active User Card -->
+    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-brand-600/30">
+          <i data-lucide="user-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span id="roleLabel" class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Admin Dinas</span>
+          <h4 id="activeGardenLabel" class="text-xs font-bold text-slate-800 truncate max-w-[200px]">Semua Kebun Dinas</h4>
+        </div>
+      </div>
+      <span class="flex h-2.5 w-2.5 relative">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+      </span>
+    </div>
+
+    <!-- Pilihan Tema Kolase -->
+    <div class="mb-6">
+      <label class="block text-xs font-bold uppercase tracking-wider text-brand-900 mb-2.5 flex items-center gap-1.5">
+        <i data-lucide="palette" class="w-4 h-4 text-brand-600"></i>
+        <span>Pilihan Gaya Desain Kolase</span>
+      </label>
+      <div class="grid grid-cols-3 gap-2.5">
+        <div onclick="setTemplate(1)" id="tmpl1" class="template-card cursor-pointer p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/80 shadow-sm transition-all duration-300 hover:scale-[1.02] text-center">
+          <div class="w-full h-1.5 rounded-full bg-gradient-to-r from-emerald-800 to-amber-500 mb-1.5"></div>
+          <div class="text-xs font-bold text-emerald-950">Emerald Formal</div>
+          <div class="text-[9.5px] text-emerald-700 font-semibold mt-0.5">Klasik Pemerintahan</div>
+        </div>
+        <div onclick="setTemplate(2)" id="tmpl2" class="template-card cursor-pointer p-3 rounded-2xl border-2 border-blue-600 bg-blue-50/80 shadow-sm transition-all duration-300 hover:scale-[1.02] text-center">
+          <div class="w-full h-1.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-400 mb-1.5"></div>
+          <div class="text-xs font-bold text-slate-800">Sapphire Modern</div>
+          <div class="text-[9.5px] text-slate-500 font-semibold mt-0.5">Dinamis & Kontemporer</div>
+        </div>
+        <div onclick="setTemplate(3)" id="tmpl3" class="template-card cursor-pointer p-3 rounded-2xl border-2 border-amber-600 bg-amber-50/80 shadow-sm transition-all duration-300 hover:scale-[1.02] text-center">
+          <div class="w-full h-1.5 rounded-full bg-gradient-to-r from-amber-700 to-amber-400 mb-1.5"></div>
+          <div class="text-xs font-bold text-slate-800">Warm Sand Luxe</div>
+          <div class="text-[9.5px] text-slate-500 font-semibold mt-0.5">Editorial Jurnalistik</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="space-y-4 mb-6">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-brand-900 mb-1.5 flex items-center gap-1.5">
+          <i data-lucide="map-pin" class="w-4 h-4 text-brand-600"></i>
+          <span>Pilih Kebun Dinas</span>
+        </label>
+        <select id="gardenName" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all shadow-sm">
+          <option value="UPTD PKDLHP Sie Pengelolaan Kebun Dinas">UPTD PKDLHP Sie Pengelolaan Kebun Dinas</option>
+          <option value="Kebun Induk Kelapa Tilong Kab. Kupang">Kebun Induk Kelapa Tilong Kab. Kupang</option>
+          <option value="Kebun Dinas Oeteta Kab. Kupang">Kebun Dinas Oeteta Kab. Kupang</option>
+          <option value="Kebun Dinas Eban Kab. TTU">Kebun Dinas Eban Kab. TTU</option>
+          <option value="Kebun Dinas Otvai Kab. Alor">Kebun Dinas Otvai Kab. Alor</option>
+          <option value="Kebun Dinas Mainang Kab. Alor">Kebun Dinas Mainang Kab. Alor</option>
+          <option value="Kebun Dinas Wairklau Kab. Sikka">Kebun Dinas Wairklau Kab. Sikka</option>
+          <option value="Kebun Dinas Detubapa Kab. Ende">Kebun Dinas Detubapa Kab. Ende</option>
+          <option value="Kebun Dinas Anakoli Kab. Nagekeo">Kebun Dinas Anakoli Kab. Nagekeo</option>
+          <option value="Kebun Dinas Pinis Kab. Manggarai Timur">Pinis Kab. Manggarai Timur</option>
+          <option value="Kebun Dinas Roe Kab. Manggarai Barat">Roe Kab. Manggarai Barat</option>
+          <option value="Kebun Dinas Waikadada Kab. Sumba Barat Daya">Waikadada SBD</option>
+          <option value="Kebun Dinas Hameli Kab. Sumba Barat Daya">Hameli SBD</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-brand-900 mb-1.5 flex items-center gap-1.5">
+          <i data-lucide="calendar" class="w-4 h-4 text-brand-600"></i>
+          <span>Tanggal Kegiatan</span>
+        </label>
+        <input type="date" id="date" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all shadow-sm">
+      </div>
+    </div>
+
+    <!-- Activities -->
+    <div class="mb-6">
+      <div class="flex items-center justify-between mb-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-brand-900 flex items-center gap-1.5">
+          <i data-lucide="list-checks" class="w-4 h-4 text-brand-600"></i>
+          <span>Rincian Kegiatan</span>
+        </label>
+        <span class="text-[11px] text-slate-400 font-medium">Otomatis Terformat</span>
+      </div>
+      
+      <div id="activityList" class="space-y-2.5 mb-2.5"></div>
+
+      <button id="addActivity" type="button" class="btn-press w-full py-2.5 px-4 rounded-xl border border-dashed border-brand-500 bg-brand-50/50 hover:bg-brand-50 text-brand-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all duration-200">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>Tambah Rincian Kegiatan</span>
+      </button>
+    </div>
+
+    <!-- Upload Photos -->
+    <div class="mb-6">
+      <div class="flex items-center justify-between mb-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-brand-900 flex items-center gap-1.5">
+          <i data-lucide="image-plus" class="w-4 h-4 text-brand-600"></i>
+          <span>Foto Kegiatan (Maks. 8 Foto)</span>
+        </label>
+        <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+          Auto Layout
+        </span>
+      </div>
+      
+      <label for="files" class="btn-press group cursor-pointer flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl bg-slate-50/70 hover:bg-emerald-50/40 transition-all duration-300">
+        <div class="p-3 rounded-full bg-white shadow-sm group-hover:scale-110 text-brand-600 transition-transform">
+          <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+        </div>
+        <span class="text-xs font-bold text-slate-700 mt-2">Klik untuk Pilih Foto</span>
+        <span class="text-[10px] text-slate-400 mt-0.5 font-medium">Format JPG/PNG (Maksimal 8 Foto)</span>
+      </label>
+      <input type="file" id="files" accept="image/*" multiple class="hidden">
+
+      <div id="thumbs" class="grid grid-cols-4 gap-2.5 mt-3"></div>
+    </div>
+
+    <!-- ACTION BUTTON (SATU TOMBOL GABUNGAN) -->
+    <div class="mb-4">
+      <button id="saveAndDownloadBtn" type="button" class="btn-shimmer btn-press w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-brand-700 via-brand-600 to-emerald-600 hover:from-brand-800 hover:to-brand-700 text-white font-bold text-sm tracking-wide shadow-xl shadow-brand-700/30 flex items-center justify-center gap-3 transition-all duration-300">
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="cloud-upload" class="w-5 h-5"></i>
+          <span class="text-emerald-200 font-normal">+</span>
+          <i data-lucide="download" class="w-5 h-5"></i>
+        </div>
+        <span>Simpan ke G-Drive &amp; Unduh PNG</span>
+      </button>
+      <p class="text-[11px] text-center text-slate-400 mt-2">1 Kali Klik: Mengunduh foto resolusi tinggi sekaligus mengarsipkan ke Google Drive</p>
+    </div>
+
+    <!-- Status Alert Container -->
+    <div id="statusAlert" class="hidden p-3.5 rounded-xl text-xs font-semibold mb-6 animate-fade-in"></div>
+
+    <!-- G-Drive Archive Box -->
+    <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200/80 shadow-sm mt-auto">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-gold flex items-center gap-1.5">
+          <i data-lucide="folder-archive" class="w-4 h-4 text-brand-gold"></i>
+          <span>Arsip Google Drive</span>
+        </span>
+        <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[10px] font-bold">Cloud Sync</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mb-2.5">
+        <select id="archiveGarden" class="col-span-2 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-700">
+          <option value="all">Semua Kebun Dinas</option>
+          <option value="UPTD PKDLHP Sie Pengelolaan Kebun Dinas">UPTD PKDLHP Sie Pengelolaan Kebun Dinas</option>
+          <option value="Kebun Induk Kelapa Tilong Kab. Kupang">Tilong Kab. Kupang</option>
+          <option value="Kebun Dinas Oeteta Kab. Kupang">Oeteta Kab. Kupang</option>
+          <option value="Kebun Dinas Eban Kab. TTU">Eban Kab. TTU</option>
+          <option value="Kebun Dinas Otvai Kab. Alor">Otvai Kab. Alor</option>
+          <option value="Kebun Dinas Mainang Kab. Alor">Mainang Kab. Alor</option>
+          <option value="Kebun Dinas Wairklau Kab. Sikka">Wairklau Kab. Sikka</option>
+          <option value="Kebun Dinas Detubapa Kab. Ende">Detubapa Kab. Ende</option>
+          <option value="Kebun Dinas Anakoli Kab. Nagekeo">Kebun Dinas Anakoli Kab. Nagekeo</option>
+          <option value="Kebun Dinas Pinis Kab. Manggarai Timur">Pinis Kab. Manggarai Timur</option>
+          <option value="Kebun Dinas Roe Kab. Manggarai Barat">Roe Kab. Manggarai Barat</option>
+          <option value="Kebun Dinas Waikadada Kab. Sumba Barat Daya">Waikadada SBD</option>
+          <option value="Kebun Dinas Hameli Kab. Sumba Barat Daya">Hameli SBD</option>
+        </select>
+        <select id="archiveYear" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-700"></select>
+        <select id="archiveMonth" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-700">
+          <option value="all">Semua Bulan</option>
+          <option value="1">Januari</option>
+          <option value="2">Februari</option>
+          <option value="3">Maret</option>
+          <option value="4">April</option>
+          <option value="5">Mei</option>
+          <option value="6">Juni</option>
+          <option value="7">Juli</option>
+          <option value="8">Agustus</option>
+          <option value="9">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12">Desember</option>
+        </select>
+      </div>
+
+      <div class="mt-2">
+        <button id="showArchive" type="button" class="btn-press w-full py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Buka / Segarkan Arsip</span>
+        </button>
+      </div>
+
+      <!-- Archive Output List -->
+      <div id="archiveList" class="mt-3.5 max-h-96 overflow-y-auto space-y-3 pr-1">
+        <div class="text-[11px] text-slate-400 p-4 text-center bg-white rounded-2xl border border-slate-200">
+          Klik tombol <b>"Buka / Segarkan Arsip"</b> di atas untuk memuat daftar arsip.
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT PREVIEW CANVAS -->
+  <main class="flex-1 p-6 sm:p-10 flex flex-col items-center justify-start overflow-y-auto">
+    <div class="w-full max-w-4xl flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 rounded-2xl bg-white shadow-sm border border-slate-200 text-brand-600">
+          <i data-lucide="eye" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 tracking-tight">Pratinjau Kolase HD</h2>
+          <p class="text-xs text-slate-500"><b>Scroll mouse</b> / cubit 2 jari untuk <b>Zoom</b>, <b>Drag</b> untuk geser posisi foto</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-3.5 py-1.5 rounded-full bg-brand-900 text-emerald-300 text-[11px] font-black tracking-wider shadow-sm flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-gold"></i>
+          <span>2160 × 3054 ULTRA HD</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="w-full max-w-4xl p-4 sm:p-6 rounded-3xl bg-slate-200/60 border border-white/60 shadow-2xl backdrop-blur-sm transition-all duration-300 hover:shadow-brand-900/10">
+      <canvas id="canvas" width="2160" height="3054" class="w-full h-auto rounded-xl shadow-xl bg-white block"></canvas>
+    </div>
+  </main>
+</div>
+
+<!-- ========================================== -->
+<!-- 3. JAVASCRIPT LOGIC                        -->
+<!-- ========================================== -->
+<script>
+if(window.lucide) { lucide.createIcons(); }
+
+const GDRIVE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz1UVX6Lp_lJ0Fgpzb6jjJmVHZai3AEv0i9pcqpxR1h9dcaXt_6Jy4u7U1H49xXWheXCw/exec";
+const ADMIN_ACCOUNT = { username: "admin", password: "admin123" };
+const KEBUN_ACCOUNTS = {
+  "UPTD PKDLHP Sie Pengelolaan Kebun Dinas": "pkdlhp",
+  "Kebun Induk Kelapa Tilong Kab. Kupang": "tilong123",
+  "Kebun Dinas Oeteta Kab. Kupang": "oeteta123",
+  "Kebun Dinas Eban Kab. TTU": "eban123",
+  "Kebun Dinas Otvai Kab. Alor": "otvai123",
+  "Kebun Dinas Mainang Kab. Alor": "mainang123",
+  "Kebun Dinas Wairklau Kab. Sikka": "wairklau123",
+  "Kebun Dinas Detubapa Kab. Ende": "detubapa123",
+  "Kebun Dinas Anakoli Kab. Nagekeo": "anakoli123",
+  "Kebun Dinas Pinis Kab. Manggarai Timur": "pinis123",
+  "Kebun Dinas Roe Kab. Manggarai Barat": "roe123",
+  "Kebun Dinas Waikadada Kab. Sumba Barat Daya": "waikadada123",
+  "Kebun Dinas Hameli Kab. Sumba Barat Daya": "hameli123"
+};
+
+let currentUser = null;
+let activeLoginTab = 'pegawai';
+let cachedArchives = [];
+
+function switchLoginTab(tab){
+  activeLoginTab = tab;
+  const tabP = document.getElementById('tabPegawai');
+  const tabA = document.getElementById('tabAdmin');
+  const formP = document.getElementById('formPegawai');
+  const formA = document.getElementById('formAdmin');
+
+  if(tab === 'pegawai'){
+    tabP.className = "py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 bg-white text-brand-800 shadow-sm";
+    tabA.className = "py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 text-slate-500 hover:text-brand-700";
+    formP.classList.remove('hidden');
+    formA.classList.add('hidden');
+  } else {
+    tabA.className = "py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 bg-white text-brand-800 shadow-sm";
+    tabP.className = "py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 text-slate-500 hover:text-brand-700";
+    formA.classList.remove('hidden');
+    formP.classList.add('hidden');
+  }
+  document.getElementById('loginStatus').classList.add('hidden');
+}
+
+function processLogin(){
+  const statusEl = document.getElementById('loginStatus');
+  if(activeLoginTab === 'admin'){
+    const u = document.getElementById('userAdmin').value.trim();
+    const p = document.getElementById('passAdmin').value.trim();
+    if(u === ADMIN_ACCOUNT.username && p === ADMIN_ACCOUNT.password){
+      currentUser = { role: 'admin', garden: 'all', name: 'Administrator Dinas' };
+      loginSuccess();
+    } else {
+      statusEl.textContent = 'Nama pengguna atau kata sandi Admin tidak tepat.';
+      statusEl.classList.remove('hidden');
+    }
+  } else {
+    const garden = document.getElementById('loginGarden').value;
+    const p = document.getElementById('passPegawai').value.trim();
+    const correctPass = KEBUN_ACCOUNTS[garden] || "kebun123";
+    if(p === correctPass){
+      currentUser = { role: 'pegawai', garden: garden, name: 'Petugas ' + garden };
+      loginSuccess();
+    } else {
+      statusEl.textContent = 'Kata sandi untuk ' + garden + ' tidak tepat.';
+      statusEl.classList.remove('hidden');
+    }
+  }
+}
+
+function loginSuccess(){
+  sessionStorage.setItem('kolase_auth', JSON.stringify(currentUser));
+  document.getElementById('loginOverlay').classList.add('opacity-0', 'pointer-events-none');
+  setTimeout(() => { document.getElementById('loginOverlay').style.display = 'none'; }, 400);
+  applyUserPermissions();
+  draw();
+}
+
+function logout(){
+  sessionStorage.removeItem('kolase_auth');
+  currentUser = null;
+  const overlay = document.getElementById('loginOverlay');
+  overlay.style.display = 'flex';
+  setTimeout(() => { overlay.classList.remove('opacity-0', 'pointer-events-none'); }, 10);
+  document.getElementById('passPegawai').value = '';
+  document.getElementById('passAdmin').value = '';
+  document.getElementById('loginStatus').classList.add('hidden');
+}
+
+function applyUserPermissions(){
+  if(!currentUser) return;
+  if(currentUser.role === 'admin'){
+    document.getElementById('roleLabel').textContent = 'Admin Dinas (Akses Penuh)';
+    document.getElementById('activeGardenLabel').textContent = 'Semua Kebun Dinas';
+    document.getElementById('gardenName').disabled = false;
+    document.getElementById('archiveGarden').disabled = false;
+  } else {
+    document.getElementById('roleLabel').textContent = 'Petugas Kebun Terdaftar';
+    document.getElementById('activeGardenLabel').textContent = currentUser.garden;
+    document.getElementById('gardenName').value = currentUser.garden;
+    document.getElementById('gardenName').disabled = true;
+    document.getElementById('archiveGarden').value = currentUser.garden;
+    document.getElementById('archiveGarden').disabled = true;
+  }
+}
+
+function checkSavedSession(){
+  const saved = sessionStorage.getItem('kolase_auth');
+  if(saved){
+    try {
+      currentUser = JSON.parse(saved);
+      document.getElementById('loginOverlay').style.display = 'none';
+      applyUserPermissions();
+    } catch(e){
+      document.getElementById('loginOverlay').style.display = 'flex';
+    }
+  } else {
+    document.getElementById('loginOverlay').style.display = 'flex';
+  }
+}
+
+function showStatusAlert(msg, type = 'success', autoHide = 4500){
+  const el = document.getElementById('statusAlert');
+  el.className = 'p-3.5 rounded-xl text-xs font-semibold mb-6 animate-fade-in';
+  if(type === 'success'){
+    el.className += ' bg-emerald-100 text-emerald-800 border border-emerald-200';
+  } else if(type === 'error'){
+    el.className += ' bg-rose-100 text-rose-800 border border-rose-200';
+  } else {
+    el.className += ' bg-sky-100 text-sky-800 border border-sky-200';
+  }
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  if(autoHide > 0){
+    setTimeout(() => { el.classList.add('hidden'); }, autoHide);
+  }
+}
+
+// ===== CANVAS & THEME ENGINE =====
+let currentTemplate = 1;
+const LOGO1_SRC = "logofix.png";
+const LOGO2_SRC = "bundinas.png.jpeg";
+const LOGO_BERAKHLAK_SRC = "Berakhlak.png";
+const LOGO_AYOBANGUNNTT_SRC = "ayobangunntt.png";
+
+const logo1 = new Image(); let logo1Ready = false; logo1.onload = () => { logo1Ready = true; draw(); }; logo1.src = LOGO1_SRC;
+const logo2 = new Image(); let logo2Ready = false; logo2.onload = () => { logo2Ready = true; draw(); }; logo2.src = LOGO2_SRC;
+
+const logoBerakhlak = new Image(); 
+let logoBerakhlakReady = false; 
+logoBerakhlak.onload = () => { 
+  logoBerakhlakReady = true; 
+  draw(); 
+};
+logoBerakhlak.onerror = () => {
+  if(!logoBerakhlak.src.endsWith("berakhlak.png")){
+    logoBerakhlak.src = "berakhlak.png";
+  }
+};
+logoBerakhlak.src = LOGO_BERAKHLAK_SRC;
+
+const logoAyoBangunNTT = new Image();
+let logoAyoBangunNTTReady = false;
+logoAyoBangunNTT.onload = () => {
+  logoAyoBangunNTTReady = true;
+  draw();
+};
+logoAyoBangunNTT.onerror = () => {
+  if(!logoAyoBangunNTT.src.endsWith("Ayobangunntt.png")){
+    logoAyoBangunNTT.src = "Ayobangunntt.png";
+  }
+};
+logoAyoBangunNTT.src = LOGO_AYOBANGUNNTT_SRC;
+
+const $ = id => document.getElementById(id);
+const canvas = $('canvas'), ctx = canvas.getContext('2d');
+let photos = []; 
+let currentPhotoRects = []; 
+let isDraggingPhoto = false;
+let draggedPhotoIndex = -1;
+let dragStartX = 0, dragStartY = 0;
+let initialPhotoOffsetX = 0, initialPhotoOffsetY = 0;
+let initialPinchDistance = null;
+let initialPinchZoom = 1;
+
+$('date').value = new Date().toISOString().slice(0,10);
+
+function setTemplate(num){
+  currentTemplate = num;
+  [1, 2, 3].forEach(i => {
+    const el = $('tmpl' + i);
+    if(i === num){
+      if(i === 1) {
+        el.className = "template-card cursor-pointer p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/80 shadow-sm transition-all duration-300 hover:scale-[1.02] text-center";
+      } else if(i === 2) {
+        el.className = "template-card cursor-pointer p-3 rounded-2xl border-2 border-blue-600 bg-blue-50/80 shadow-sm transition-all duration-300 hover:scale-[1.02] text-center";
+      } else {
+        el.className = "template-card cursor-pointer p-3 rounded-2xl border-2 border-amber-600 bg-amber-50/80 shadow-sm transition-all duration-300 hover:scale-[1.02] text-center";
+      }
+    } else {
+      el.className = "template-card cursor-pointer p-3 rounded-2xl border-2 border-slate-200 bg-white shadow-sm transition-all duration-300 hover:scale-[1.02] text-center";
+    }
+  });
+  draw();
+}
+
+function addActivityItem(value=''){
+  const card = document.createElement('div'); 
+  card.className = 'relative flex items-center bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm transition-all duration-200 focus-within:ring-2 focus-within:ring-brand-500 focus-within:border-brand-500';
+  
+  const text = document.createElement('textarea'); 
+  text.className = 'activity-item w-full pr-8 text-xs font-medium text-slate-700 bg-transparent border-0 outline-none resize-none min-h-[38px]';
+  text.placeholder = 'Tulis rincian kegiatan...'; 
+  text.value = value;
+  text.addEventListener('input', draw);
+  
+  const remove = document.createElement('button'); 
+  remove.type = 'button'; 
+  remove.className = 'btn-press absolute right-2 top-2 p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors';
+  remove.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
+  remove.addEventListener('click', () => { card.remove(); draw(); });
+  
+  card.appendChild(text); 
+  card.appendChild(remove);
+  $('activityList').appendChild(card);
+  if(window.lucide) { lucide.createIcons(); }
+  text.focus(); 
+  draw();
+}
+$('addActivity').addEventListener('click', () => addActivityItem(''));
+function getActivities(){ return Array.from(document.querySelectorAll('.activity-item')).map(i => i.value.trim()).filter(Boolean); }
+
+// Batasi maksimal 8 foto
+$('files').addEventListener('change', event => {
+  const selected = Array.from(event.target.files);
+  if(photos.length + selected.length > 8){
+    showStatusAlert('Maksimal foto yang dapat diunggah adalah 8 foto.', 'error');
+    return;
+  }
+  selected.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => { 
+        photos.push({ img: img, offsetX: 0, offsetY: 0, zoom: 1.0 }); 
+        renderThumbs(); 
+        draw(); 
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  event.target.value = '';
+});
+
+function changePhotoZoom(idx, delta){
+  if(!photos[idx]) return;
+  photos[idx].zoom = Math.max(1.0, Math.min(3.5, (photos[idx].zoom || 1.0) + delta));
+  renderThumbs();
+  draw();
+}
+
+function resetPhotoTransform(idx){
+  if(!photos[idx]) return;
+  photos[idx].zoom = 1.0;
+  photos[idx].offsetX = 0;
+  photos[idx].offsetY = 0;
+  renderThumbs();
+  draw();
+}
+
+function renderThumbs(){
+  const box = $('thumbs'); box.innerHTML = '';
+  photos.forEach((pObj, idx) => {
+    const item = document.createElement('div'); 
+    item.className = 'relative flex flex-col rounded-xl overflow-hidden border-2 border-slate-200 shadow-sm group bg-slate-100';
+
+    const imgWrap = document.createElement('div');
+    imgWrap.className = 'relative aspect-square w-full overflow-hidden bg-slate-200';
+
+    const preview = document.createElement('img'); 
+    preview.src = pObj.img.src; 
+    preview.className = 'w-full h-full object-cover';
+
+    const remove = document.createElement('button'); 
+    remove.type = 'button';
+    remove.title = 'Hapus foto';
+    remove.className = 'absolute top-1 right-1 p-1 rounded-full bg-rose-600 text-white opacity-0 group-hover:opacity-100 transition-opacity shadow-md';
+    remove.innerHTML = '<i data-lucide="x" class="w-3 h-3"></i>';
+    remove.addEventListener('click', (e) => { 
+      e.stopPropagation();
+      photos.splice(idx, 1); 
+      renderThumbs(); 
+      draw(); 
+    });
+
+    imgWrap.appendChild(preview); 
+    imgWrap.appendChild(remove);
+
+    const zoomControls = document.createElement('div');
+    zoomControls.className = 'flex items-center justify-between bg-white px-1 py-1 border-t border-slate-200 text-[10px] font-bold text-slate-700';
+    zoomControls.innerHTML = `
+      <button type="button" class="btn-press p-0.5 rounded hover:bg-slate-100" title="Zoom Out" onclick="changePhotoZoom(${idx}, -0.15)">
+        <i data-lucide="zoom-out" class="w-3 h-3"></i>
+      </button>
+      <span class="text-[9px] text-brand-700">${Math.round((pObj.zoom || 1.0) * 100)}%</span>
+      <button type="button" class="btn-press p-0.5 rounded hover:bg-slate-100" title="Zoom In" onclick="changePhotoZoom(${idx}, 0.15)">
+        <i data-lucide="zoom-in" class="w-3 h-3"></i>
+      </button>
+      <button type="button" class="btn-press p-0.5 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-600" title="Reset Posisi & Zoom" onclick="resetPhotoTransform(${idx})">
+        <i data-lucide="rotate-ccw" class="w-2.5 h-2.5"></i>
+      </button>
+    `;
+
+    item.appendChild(imgWrap);
+    item.appendChild(zoomControls);
+    box.appendChild(item);
+  });
+  if(window.lucide) { lucide.createIcons(); }
+}
+
+function rr(x, y, w, h, r){
+  if(w < 2*r) r = w/2;
+  if(h < 2*r) r = h/2;
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+function coverWithOffset(image, x, y, w, h, offsetX = 0, offsetY = 0, zoom = 1.0){
+  const baseScale = Math.max(w / image.width, h / image.height);
+  const currentScale = baseScale * Math.max(1.0, zoom);
+  const nw = image.width * currentScale;
+  const nh = image.height * currentScale;
+  
+  let posX = x + (w - nw) / 2 + offsetX;
+  let posY = y + (h - nh) / 2 + offsetY;
+
+  const minX = x + w - nw;
+  const maxX = x;
+  const minY = y + h - nh;
+  const maxY = y;
+
+  if (nw > w) {
+    posX = Math.max(minX, Math.min(maxX, posX));
+  } else {
+    posX = x + (w - nw) / 2;
+  }
+
+  if (nh > h) {
+    posY = Math.max(minY, Math.min(maxY, posY));
+  } else {
+    posY = y + (h - nh) / 2;
+  }
+
+  ctx.drawImage(image, posX, posY, nw, nh);
+}
+
+function contain(image, x, y, w, h){
+  const scale = Math.min(w / image.width, h / image.height);
+  const nw = image.width * scale;
+  const nh = image.height * scale;
+  ctx.drawImage(image, x + (w - nw) / 2, y + (h - nh) / 2, nw, nh);
+}
+
+function splitText(text, maxWidth, size, fontName="'Plus Jakarta Sans', Arial", bold=false){
+  ctx.font = (bold ? '700 ' : '600 ') + size + "px " + fontName;
+  const words = (text || '').trim().split(/\s+/), lines = [];
+  let line = '';
+  words.forEach(w => {
+    const test = line ? line + ' ' + w : w;
+    if(ctx.measureText(test).width > maxWidth && line){
+      lines.push(line); line = w;
+    } else line = test;
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+
+function dateLabel(value){
+  if(!value) return 'Senin, 01 Januari 2026';
+  const [year, month, day] = value.split('-');
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const d = new Date(+year, +month - 1, +day);
+  return days[d.getDay()] + ', ' + day + ' ' + months[+month-1] + ' ' + year;
+}
+
+function calculatePhotoLayout(photosList, count, areaX, areaY, areaW, areaH, gap = 20){
+  const rects = [];
+  if (count <= 1) {
+    rects.push({ x: areaX, y: areaY, w: areaW, h: areaH });
+    return rects;
+  }
+
+  const ratios = [];
+  for(let i = 0; i < count; i++){
+    if(photosList[i] && photosList[i].img && photosList[i].img.width && photosList[i].img.height){
+      ratios.push(photosList[i].img.width / photosList[i].img.height);
+    } else {
+      ratios.push(1.33);
+    }
+  }
+
+  if (count === 2) {
+    const totalRatio = ratios[0] + ratios[1];
+    const availW = areaW - gap;
+    let w0 = Math.round(availW * (ratios[0] / totalRatio));
+    w0 = Math.max(Math.round(availW * 0.32), Math.min(Math.round(availW * 0.68), w0));
+    const w1 = availW - w0;
+    rects.push({ x: areaX, y: areaY, w: w0, h: areaH });
+    rects.push({ x: areaX + w0 + gap, y: areaY, w: w1, h: areaH });
+    return rects;
+  }
+
+  if (count === 3) {
+    const isPortrait0 = ratios[0] < 0.95;
+    const isPortrait2 = ratios[2] < 0.95;
+    
+    if (isPortrait0 && !isPortrait2) {
+      const wLeft = Math.round((areaW - gap) * 0.42);
+      const wRight = areaW - gap - wLeft;
+      const hHalf = (areaH - gap) / 2;
+      rects.push({ x: areaX, y: areaY, w: wLeft, h: areaH });
+      rects.push({ x: areaX + wLeft + gap, y: areaY, w: wRight, h: hHalf });
+      rects.push({ x: areaX + wLeft + gap, y: areaY + hHalf + gap, w: wRight, h: hHalf });
+      return rects;
+    }
+    
+    const wLeft = Math.round((areaW - gap) * 0.56);
+    const wRight = areaW - gap - wLeft;
+    const hHalf = (areaH - gap) / 2;
+    rects.push({ x: areaX, y: areaY, w: wLeft, h: areaH });
+    rects.push({ x: areaX + wLeft + gap, y: areaY, w: wRight, h: hHalf });
+    rects.push({ x: areaX + wLeft + gap, y: areaY + hHalf + gap, w: wRight, h: hHalf });
+    return rects;
+  }
+
+  function layoutRows(rowCounts) {
+    const numRows = rowCounts.length;
+    const availH = areaH - gap * (numRows - 1);
+    
+    const rowNaturalHeights = [];
+    let photoIdx = 0;
+    for(let r = 0; r < numRows; r++){
+      const cCount = rowCounts[r];
+      let sumRatio = 0;
+      for(let c = 0; c < cCount; c++){
+        sumRatio += (ratios[photoIdx + c] || 1.33);
+      }
+      photoIdx += cCount;
+      const availW = areaW - gap * (cCount - 1);
+      rowNaturalHeights.push(availW / sumRatio);
+    }
+
+    const sumNatH = rowNaturalHeights.reduce((a,b) => a + b, 0);
+    const rowHeights = rowNaturalHeights.map(nh => Math.round(availH * (nh / sumNatH)));
+
+    let currentY = areaY;
+    photoIdx = 0;
+    for(let r = 0; r < numRows; r++){
+      const cCount = rowCounts[r];
+      const rH = (r === numRows - 1) ? (areaY + areaH - currentY) : rowHeights[r];
+      const availW = areaW - gap * (cCount - 1);
+      
+      let sumRatio = 0;
+      for(let c = 0; c < cCount; c++){
+        sumRatio += (ratios[photoIdx + c] || 1.33);
+      }
+
+      let currentX = areaX;
+      for(let c = 0; c < cCount; c++){
+        const pRatio = (ratios[photoIdx + c] || 1.33);
+        let cW = (c === cCount - 1) ? (areaX + areaW - currentX) : Math.round(availW * (pRatio / sumRatio));
+        cW = Math.max(Math.round(availW * 0.18), cW);
+        rects.push({ x: currentX, y: currentY, w: cW, h: rH });
+        currentX += cW + gap;
+      }
+      photoIdx += cCount;
+      currentY += rH + gap;
+    }
+  }
+
+  if (count === 4) { layoutRows([2, 2]); return rects; }
+  if (count === 5) { layoutRows([2, 3]); return rects; }
+  if (count === 6) { layoutRows([3, 3]); return rects; }
+  if (count === 7) { layoutRows([3, 4]); return rects; }
+  if (count === 8) { layoutRows([4, 4]); return rects; }
+
+  return rects;
+}
+
+function renderPhotoCard(r, idx, photoObj, radius = 16, borderColor = '#ffffff', borderWidth = 6, shadowColor = 'rgba(0,0,0,0.15)'){
+  ctx.save();
+  ctx.shadowColor = shadowColor;
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
+  rr(r.x, r.y, r.w, r.h, radius);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  rr(r.x, r.y, r.w, r.h, radius);
+  ctx.clip();
+  if(photoObj && photoObj.img){
+    coverWithOffset(photoObj.img, r.x, r.y, r.w, r.h, photoObj.offsetX || 0, photoObj.offsetY || 0, photoObj.zoom || 1.0);
+  } else {
+    const grad = ctx.createLinearGradient(r.x, r.y, r.x + r.w, r.y + r.h);
+    grad.addColorStop(0, '#ebf3ed');
+    grad.addColorStop(1, '#d5e6da');
+    ctx.fillStyle = grad;
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+
+    ctx.fillStyle = '#1c6138';
+    ctx.font = "bold " + Math.min(36, Math.round(r.w * 0.08)) + "px 'Plus Jakarta Sans', Arial";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('DOKUMENTASI FOTO ' + (idx + 1), r.x + r.w/2, r.y + r.h/2);
+  }
+  ctx.restore();
+
+  if(borderWidth > 0){
+    ctx.save();
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = borderWidth;
+    rr(r.x, r.y, r.w, r.h, radius);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function renderFloatingBerakhlak(photoArea){
+  const logoW = 460;
+  const logoH = 195;
+  const gap = -130; 
+  const logoY = photoArea.y + 18;
+
+  const berakhlakX = photoArea.x + photoArea.w - logoW - 16;
+  const ayoBangunX = berakhlakX - logoW - gap;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.40)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 4;
+
+  if(logoAyoBangunNTTReady){
+    contain(logoAyoBangunNTT, ayoBangunX, logoY, logoW, logoH);
+  }
+  if(logoBerakhlakReady){
+    contain(logoBerakhlak, berakhlakX, logoY, logoW, logoH);
+  }
+  ctx.restore();
+}
+
+function renderAyoBangunNTT(x, y, w, h = 60, styleType = 1){
+  ctx.save();
+  const badgeH = 50;
+  const badgeY = y + (h - badgeH)/2;
+  const tagText = "#AYO BANGUN NTT";
+  
+  if(styleType === 1) {
+    ctx.font = "900 34px 'Plus Jakarta Sans', Arial";
+    const tagW = ctx.measureText(tagText).width + 80;
+    const badgeX = x + (w - tagW) / 2;
+
+    const lineY = y + h/2;
+    const lineGradLeft = ctx.createLinearGradient(x + 40, lineY, badgeX - 24, lineY);
+    lineGradLeft.addColorStop(0, 'rgba(17, 89, 47, 0)');
+    lineGradLeft.addColorStop(1, 'rgba(17, 89, 47, 0.5)');
+    ctx.strokeStyle = lineGradLeft;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x + 40, lineY); ctx.lineTo(badgeX - 24, lineY); ctx.stroke();
+
+    const lineGradRight = ctx.createLinearGradient(badgeX + tagW + 24, lineY, x + w - 40, lineY);
+    lineGradRight.addColorStop(0, 'rgba(17, 89, 47, 0.5)');
+    lineGradRight.addColorStop(1, 'rgba(17, 89, 47, 0)');
+    ctx.strokeStyle = lineGradRight;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(badgeX + tagW + 24, lineY); ctx.lineTo(x + w - 40, lineY); ctx.stroke();
+
+    ctx.shadowColor = 'rgba(17, 89, 47, 0.12)';
+    ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    rr(badgeX, badgeY, tagW, badgeH, 25);
+    const bgGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX + tagW, badgeY + badgeH);
+    bgGrad.addColorStop(0, '#ffffff'); bgGrad.addColorStop(1, '#f0f7f2');
+    ctx.fillStyle = bgGrad; ctx.fill();
+
+    ctx.strokeStyle = '#c4decb'; ctx.lineWidth = 2;
+    rr(badgeX, badgeY, tagW, badgeH, 25); ctx.stroke();
+
+    const textGrad = ctx.createLinearGradient(badgeX + 20, badgeY, badgeX + tagW - 20, badgeY);
+    textGrad.addColorStop(0, '#0c4d26'); textGrad.addColorStop(0.5, '#156b37'); textGrad.addColorStop(1, '#b3852b');
+    ctx.fillStyle = textGrad; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tagText, badgeX + tagW/2, badgeY + badgeH/2 + 2);
+
+  } else if(styleType === 2) {
+    ctx.font = "900 34px 'Space Grotesk', Arial";
+    const tagW = ctx.measureText(tagText).width + 90;
+    const badgeX = x + (w - tagW) / 2;
+
+    ctx.shadowColor = 'rgba(6, 182, 212, 0.35)';
+    ctx.shadowBlur = 16; ctx.shadowOffsetY = 2;
+    rr(badgeX, badgeY, tagW, badgeH, 12);
+    ctx.fillStyle = '#0f172a'; ctx.fill();
+
+    ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2.5;
+    rr(badgeX, badgeY, tagW, badgeH, 12); ctx.stroke();
+
+    const textGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX + tagW, badgeY);
+    textGrad.addColorStop(0, '#38bdf8'); textGrad.addColorStop(1, '#a855f7');
+    ctx.fillStyle = textGrad; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tagText, badgeX + tagW/2, badgeY + badgeH/2 + 2);
+
+  } else {
+    ctx.font = "900 32px 'Cinzel', serif";
+    const tagW = ctx.measureText(tagText).width + 90;
+    const badgeX = x + (w - tagW) / 2;
+
+    const lineY = y + h/2;
+    ctx.strokeStyle = '#c5a880'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x + 50, lineY); ctx.lineTo(badgeX - 24, lineY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(badgeX + tagW + 24, lineY); ctx.lineTo(x + w - 50, lineY); ctx.stroke();
+
+    rr(badgeX, badgeY, tagW, badgeH, 6);
+    ctx.fillStyle = '#f5efe6'; ctx.fill();
+    ctx.strokeStyle = '#8c5828'; ctx.lineWidth = 2;
+    rr(badgeX, badgeY, tagW, badgeH, 6); ctx.stroke();
+
+    ctx.fillStyle = '#6e3f16'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tagText, badgeX + tagW/2, badgeY + badgeH/2 + 2);
+  }
+  ctx.restore();
+}
+
+function drawIconBadge(x, y, size, radius, fillStyle){
+  ctx.save();
+  rr(x, y, size, size, radius);
+  ctx.fillStyle = fillStyle;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFacebookIcon(x, y, size){
+  drawIconBadge(x, y, size, size/2, '#1877F2');
+  ctx.save();
+  ctx.fillStyle = '#fff';
+  ctx.font = "bold " + Math.round(size * 0.62) + "px Arial";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('f', x + size/2 + size*0.04, y + size/2 + size*0.04);
+  ctx.restore();
+}
+
+function drawInstagramIcon(x, y, size){
+  const r = size * 0.28;
+  const grad = ctx.createLinearGradient(x, y + size, x + size, y);
+  grad.addColorStop(0, '#FEDA77'); grad.addColorStop(0.35, '#F58529');
+  grad.addColorStop(0.65, '#DD2A7B'); grad.addColorStop(1, '#8134AF');
+  ctx.save();
+  rr(x, y, size, size, r);
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(3, size * 0.08);
+  rr(x + size*0.2, y + size*0.2, size*0.6, size*0.6, size*0.16);
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + size/2, y + size/2, size*0.16, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + size*0.72, y + size*0.28, size*0.038, 0, Math.PI*2);
+  ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.restore();
+}
+
+function drawYoutubeIcon(x, y, size){
+  drawIconBadge(x, y, size, size*0.28, '#FF0000');
+  ctx.save();
+  ctx.fillStyle = '#fff'; ctx.beginPath();
+  const cx = x + size/2, cy = y + size/2, s = size * 0.24;
+  ctx.moveTo(cx - s*0.6, cy - s); ctx.lineTo(cx - s*0.6, cy + s); ctx.lineTo(cx + s*0.9, cy);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawTikTokIcon(x, y, size){
+  ctx.save();
+  const r = size * 0.28;
+  rr(x, y, size, size, r);
+  ctx.fillStyle = '#000000';
+  ctx.fill();
+
+  const cx = x + size * 0.50;
+  const cy = y + size * 0.50;
+  const s = size * 0.48;
+
+  function drawMusicalNote(offsetX, offsetY, color){
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    
+    const stemX = cx + s * 0.05;
+    const stemYTop = cy - s * 0.52;
+    const stemW = s * 0.18;
+    const stemH = s * 0.65;
+    
+    ctx.fillRect(stemX, stemYTop, stemW, stemH);
+    
+    const bulbCX = cx - s * 0.16;
+    const bulbCY = cy + s * 0.24;
+    const bulbRX = s * 0.26;
+    const bulbRY = s * 0.20;
+    
+    ctx.beginPath();
+    ctx.ellipse(bulbCX, bulbCY, bulbRX, bulbRY, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(stemX + stemW, stemYTop);
+    ctx.bezierCurveTo(stemX + stemW + s*0.22, stemYTop, stemX + stemW + s*0.42, stemYTop + s*0.22, stemX + stemW + s*0.44, stemYTop + s*0.38);
+    ctx.lineTo(stemX + stemW + s*0.26, stemYTop + s*0.38);
+    ctx.bezierCurveTo(stemX + stemW + s*0.24, stemYTop + s*0.22, stemX + stemW + s*0.14, stemYTop + s*0.14, stemX + stemW, stemYTop + s*0.14);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  drawMusicalNote(-size*0.025, size*0.02, '#25F4EE');
+  drawMusicalNote(size*0.025, -size*0.02, '#FE2C55');
+  drawMusicalNote(0, 0, '#FFFFFF');
+
+  ctx.restore();
+}
+
+function drawGlobeIcon(cx, cy, r, color){
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, cy, r*0.44, r, 0, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.stroke();
+  ctx.restore();
+}
+
+function renderUnifiedFooter(yPos, height = 240, themeType = 1){
+  ctx.save();
+  let footerBg = '#f4f9f5';
+  let titleColor = '#082d17';
+  let subColor = '#476350';
+  let brandColor = '#16a34a';
+  let dividerColor = '#c8ddd0';
+  let barGrad = ctx.createLinearGradient(0, 0, 2160, 0);
+
+  if(themeType === 1) {
+    footerBg = '#f4f9f5'; titleColor = '#082d17'; subColor = '#476350'; brandColor = '#16a34a'; dividerColor = '#c8ddd0';
+    barGrad.addColorStop(0, '#082d17'); barGrad.addColorStop(0.5, '#16a34a'); barGrad.addColorStop(1, '#b3852b');
+  } else if(themeType === 2) {
+    footerBg = '#0b1329'; titleColor = '#f8fafc'; subColor = '#94a3b8'; brandColor = '#38bdf8'; dividerColor = '#253556';
+    barGrad.addColorStop(0, '#2563eb'); barGrad.addColorStop(0.5, '#06b6d4'); barGrad.addColorStop(1, '#a855f7');
+  } else {
+    footerBg = '#faf5ee'; titleColor = '#451a03'; subColor = '#78350f'; brandColor = '#b45309'; dividerColor = '#d9cbbb';
+    barGrad.addColorStop(0, '#78350f'); barGrad.addColorStop(0.5, '#b45309'); barGrad.addColorStop(1, '#d97706');
+  }
+
+  ctx.fillStyle = footerBg;
+  ctx.fillRect(0, yPos, 2160, height);
+
+  ctx.fillStyle = barGrad;
+  ctx.fillRect(0, yPos, 2160, 8);
+
+  const logoX = 75;
+  const logoW = 260;
+  if (logo2Ready) {
+    contain(logo2, logoX, yPos + 18, logoW, height - 36);
+  }
+
+  const div1X = logoX + logoW + 35;
+  ctx.fillStyle = dividerColor;
+  ctx.fillRect(div1X, yPos + 30, 2.5, height - 60);
+
+  const midX = div1X + 35;
+  const globeR = 28;
+  const row1Y = yPos + 75;
+
+  drawGlobeIcon(midX + globeR, row1Y, globeR, brandColor);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = titleColor;
+  ctx.font = "800 42px 'Plus Jakarta Sans', Arial";
+  ctx.fillText('www.distankp.nttprov.go.id', midX + (globeR * 2) + 16, row1Y);
+
+  const row2Y = yPos + 152;
+  ctx.fillStyle = subColor;
+  ctx.font = "700 27px 'Plus Jakarta Sans', Arial";
+  ctx.fillText('Portal Resmi Informasi & Dokumentasi', midX, row2Y - 15);
+  ctx.fillText('Dinas Pertanian & Ketahanan Pangan NTT', midX, row2Y + 17);
+
+  const div2X = 1250;
+  ctx.fillStyle = dividerColor;
+  ctx.fillRect(div2X, yPos + 30, 2.5, height - 60);
+
+  const rightX = div2X + 35;
+  const iconSize = 50;
+  const gap = 14;
+
+  ctx.fillStyle = (themeType === 2 ? '#38bdf8' : (themeType === 3 ? '#9a3412' : '#082d17'));
+  ctx.font = "800 26px 'Plus Jakarta Sans', Arial";
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('IKUTI KAMI :', rightX, row1Y);
+
+  let iconStartX = rightX + 170;
+  drawFacebookIcon(iconStartX, row1Y - iconSize/2, iconSize); iconStartX += iconSize + gap;
+  drawInstagramIcon(iconStartX, row1Y - iconSize/2, iconSize); iconStartX += iconSize + gap;
+  drawYoutubeIcon(iconStartX, row1Y - iconSize/2, iconSize); iconStartX += iconSize + gap;
+  drawTikTokIcon(iconStartX, row1Y - iconSize/2, iconSize);
+
+  ctx.fillStyle = subColor;
+  ctx.font = "700 23px 'Plus Jakarta Sans', Arial";
+  ctx.fillText('Akun Resmi :', rightX, row2Y - 15);
+
+  ctx.fillStyle = titleColor;
+  ctx.font = "800 27px 'Plus Jakarta Sans', Arial";
+  ctx.fillText('@Dinas Pertanian dan Ketahanan Pangan Provinsi NTT', rightX, row2Y + 17);
+
+  ctx.restore();
+}
+
+function calculateDynamicActivityLayout(acts, maxW, availableMaxH, fontName="'Plus Jakarta Sans', Arial"){
+  if(!acts || acts.length === 0){
+    return { count: 0, optimalFont: 36, lineHeight: 48, cardHeights: [], totalNeededH: 0, paddingLeft: 36, paddingRight: 36 };
+  }
+  const count = acts.length;
+  const innerPadX = 18, innerPadY = 18;
+  const usableW = maxW - (innerPadX * 2);
+  const paddingLeft = 36, paddingRight = 36;
+  const maxTextW = usableW - paddingLeft - paddingRight;
+  const itemGap = count === 1 ? 0 : (count <= 2 ? 18 : (count <= 4 ? 14 : 10));
+  const availableH = availableMaxH - (innerPadY * 2) - ((count - 1) * itemGap);
+
+  let startFont = (count === 1) ? 58 : (count <= 3 ? 50 : (count <= 5 ? 42 : 34));
+  const minFont = 24;
+  let optimalFont = minFont;
+  let computedCardHeights = [];
+
+  for(let size = startFont; size >= minFont; size -= 2){
+    const lHeight = Math.round(size * 1.38);
+    const cardHeights = [];
+    let totalH = 0;
+    for(let i = 0; i < count; i++){
+      const lines = splitText(acts[i], maxTextW, size, fontName, false);
+      const cardH = Math.max(82, lines.length * lHeight + 36);
+      cardHeights.push(cardH);
+      totalH += cardH;
+    }
+    if(totalH <= availableH || size === minFont){
+      optimalFont = size;
+      computedCardHeights = cardHeights;
+      break;
+    }
+  }
+
+  const totalCardH = computedCardHeights.reduce((a, b) => a + b, 0);
+  const totalNeededH = totalCardH + (innerPadY * 2) + ((count - 1) * itemGap);
+
+  return {
+    count,
+    optimalFont,
+    lineHeight: Math.round(optimalFont * 1.38),
+    cardHeights: computedCardHeights,
+    totalNeededH: Math.min(totalNeededH, availableMaxH),
+    paddingLeft,
+    paddingRight,
+    innerPadX,
+    innerPadY,
+    itemGap,
+    maxTextW
+  };
+}
+
+// TEMPLATE 1
+function drawTemplate1(){
+  ctx.fillStyle = '#f8faf9';
+  ctx.fillRect(0, 0, 2160, 3054);
+
+  const topGrad = ctx.createLinearGradient(0, 0, 2160, 0);
+  topGrad.addColorStop(0, '#082d17');
+  topGrad.addColorStop(0.55, '#16a34a');
+  topGrad.addColorStop(1, '#b3852b');
+  ctx.fillStyle = topGrad;
+  ctx.fillRect(0, 0, 2160, 16);
+
+  const top = 36;
+  const logoSize = 230;
+  if(logo1Ready) contain(logo1, 75, top + 8, logoSize, logoSize);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#082d17';
+  ctx.font = "800 34px 'Plus Jakarta Sans', Arial";
+  ctx.fillText('PEMERINTAH PROVINSI NUSA TENGGARA TIMUR', 335, top + 10);
+
+  ctx.fillStyle = '#0b1f14';
+  ctx.font = "800 70px 'Plus Jakarta Sans', Arial";
+  ctx.fillText('DINAS PERTANIAN DAN KETAHANAN PANGAN', 335, top + 64);
+
+  ctx.fillStyle = '#b3852b';
+  ctx.font = "700 42px 'Plus Jakarta Sans', Arial";
+  ctx.fillText('UPTD. Perbenihan Kebun Dinas & Laboratorium Hayati Perkebunan', 335, top + 158);
+
+  ctx.fillStyle = '#e2d3ab';
+  ctx.fillRect(75, top + 248, 2010, 5);
+  ctx.fillStyle = '#082d17';
+  ctx.fillRect(75, top + 253, 560, 5);
+
+  const acts = getActivities();
+  const infoBarH = 155;
+  const hashtagH = 65;
+  const footerY = 2814;
+  const maxAllowableActH = 920;
+
+  const actLayout = calculateDynamicActivityLayout(acts, 2010, maxAllowableActH, "'Plus Jakarta Sans', Arial");
+  const actualActH = acts.length > 0 ? actLayout.totalNeededH : 0;
+  const actGap = acts.length > 0 ? 20 : 0;
+
+  const photoStartY = 315;
+  const photoBottomLimit = footerY - hashtagH - 15 - actualActH - actGap - infoBarH - 20;
+  const dynamicPhotoH = Math.max(700, photoBottomLimit - photoStartY);
+
+  const photoArea = { x: 75, y: photoStartY, w: 2010, h: dynamicPhotoH };
+  const count = Math.max(photos.length, 1);
+  const rects = calculatePhotoLayout(photos, count, photoArea.x, photoArea.y, photoArea.w, photoArea.h, 20);
+  currentPhotoRects = rects;
+
+  rects.forEach((r, idx) => {
+    renderPhotoCard(r, idx, photos[idx], 16, '#ffffff', 6, 'rgba(8,36,18,0.14)');
+  });
+
+  renderFloatingBerakhlak(photoArea);
+
+  let cy = photoArea.y + photoArea.h + 20;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(6, 26, 12, 0.08)';
+  ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+  rr(75, cy, 2010, infoBarH, 18);
+  const infoGrad = ctx.createLinearGradient(75, cy, 2085, cy);
+  infoGrad.addColorStop(0, '#ffffff'); infoGrad.addColorStop(1, '#f1f8f3');
+  ctx.fillStyle = infoGrad; ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = '#cfe0d5'; ctx.lineWidth = 2;
+  rr(75, cy, 2010, infoBarH, 18); ctx.stroke();
+
+  ctx.fillStyle = '#082d17';
+  rr(75, cy, 14, infoBarH, 6); ctx.fill();
+
+  ctx.fillStyle = '#b3852b';
+  ctx.font = "800 24px 'Plus Jakarta Sans', Arial";
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('LOKASI KEBUN DINAS', 110, cy + 20);
+
+  const dateStr = dateLabel($('date').value);
+  ctx.font = "800 38px 'Plus Jakarta Sans', Arial";
+  const dateW = ctx.measureText(dateStr).width + 64;
+  const dateX = 2085 - dateW - 20;
+
+  rr(dateX, cy + 32, dateW, 90, 16);
+  ctx.fillStyle = '#082d17'; ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(dateStr, dateX + dateW/2, cy + 77);
+
+  const maxGardenW = dateX - 140;
+  let gardenFontSize = 82;
+  ctx.font = "800 " + gardenFontSize + "px 'Plus Jakarta Sans', Arial";
+  while(ctx.measureText($('gardenName').value).width > maxGardenW && gardenFontSize > 36){
+    gardenFontSize -= 2;
+    ctx.font = "800 " + gardenFontSize + "px 'Plus Jakarta Sans', Arial";
+  }
+  ctx.fillStyle = '#0b1f14'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText($('gardenName').value, 110, cy + 54);
+
+  let nextContentY = cy + infoBarH;
+  if(acts.length > 0){
+    const actStartY = cy + infoBarH + 20;
+    renderActivitiesEmerald(acts, 75, actStartY, 2010, actualActH, actLayout);
+    nextContentY = actStartY + actualActH;
+  }
+
+  renderAyoBangunNTT(75, nextContentY + 10, 2010, hashtagH, 1);
+  renderUnifiedFooter(footerY, 240, 1);
+}
+
+function renderActivitiesEmerald(acts, startX, startY, maxW, maxH, layout){
+  ctx.save();
+  rr(startX, startY, maxW, maxH, 18);
+  const bgGrad = ctx.createLinearGradient(startX, startY, startX, startY + maxH);
+  bgGrad.addColorStop(0, '#f1f7f3'); bgGrad.addColorStop(1, '#e5efe7');
+  ctx.fillStyle = bgGrad; ctx.fill();
+  ctx.strokeStyle = '#cce0d2'; ctx.lineWidth = 2;
+  rr(startX, startY, maxW, maxH, 18); ctx.stroke();
+  ctx.restore();
+
+  if(!acts || acts.length === 0) return;
+  const count = acts.length;
+  const innerPadX = layout.innerPadX, innerPadY = layout.innerPadY;
+  const usableW = maxW - (innerPadX * 2);
+  const paddingLeft = layout.paddingLeft;
+  const optimalFont = layout.optimalFont;
+  const lineHeight = layout.lineHeight;
+  const itemGap = layout.itemGap;
+
+  let currentY = startY + innerPadY;
+
+  for(let i = 0; i < count; i++){
+    const itemX = startX + innerPadX;
+    const curItemH = layout.cardHeights[i] || Math.max(82, lineHeight + 36);
+    const itemY = currentY;
+    const itemW = usableW;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(6, 26, 12, 0.05)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    rr(itemX, itemY, itemW, curItemH, 14); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = '#d0e2d5'; ctx.lineWidth = 1.8;
+    rr(itemX, itemY, itemW, curItemH, 14); ctx.stroke();
+    const barGrad = ctx.createLinearGradient(itemX, itemY, itemX, itemY + curItemH);
+    barGrad.addColorStop(0, '#082d17'); barGrad.addColorStop(0.7, '#16a34a'); barGrad.addColorStop(1, '#b3852b');
+    ctx.fillStyle = barGrad; rr(itemX, itemY, 11, curItemH, 5); ctx.fill();
+    ctx.restore();
+
+    const lines = splitText(acts[i], layout.maxTextW, optimalFont, "'Plus Jakarta Sans', Arial", false);
+    let textStartY = itemY + (curItemH - lines.length * lineHeight) / 2;
+    ctx.save();
+    ctx.fillStyle = '#0f2416'; ctx.font = "600 " + optimalFont + "px 'Plus Jakarta Sans', Arial";
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    lines.forEach((l, lIdx) => ctx.fillText(l, itemX + paddingLeft, textStartY + lIdx * lineHeight));
+    ctx.restore();
+    currentY += curItemH + itemGap;
+  }
+}
+
+// TEMPLATE 2
+function drawTemplate2(){
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(0, 0, 2160, 3054);
+
+  const headerGrad = ctx.createLinearGradient(0, 0, 2160, 320);
+  headerGrad.addColorStop(0, '#1e1b4b');
+  headerGrad.addColorStop(0.5, '#0f172a');
+  headerGrad.addColorStop(1, '#0284c7');
+  ctx.fillStyle = headerGrad;
+  rr(50, 40, 2060, 260, 24);
+  ctx.fill();
+
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 3;
+  rr(50, 40, 2060, 260, 24);
+  ctx.stroke();
+
+  const logoSize = 210;
+  if(logo1Ready) contain(logo1, 85, 65, logoSize, logoSize);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = "800 32px 'Space Grotesk', Arial";
+  ctx.fillText('PEMERINTAH PROVINSI NUSA TENGGARA TIMUR', 325, 65);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = "800 68px 'Space Grotesk', Arial";
+  ctx.fillText('DINAS PERTANIAN & KETAHANAN PANGAN', 325, 114);
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = "600 38px 'Space Grotesk', Arial";
+  ctx.fillText('UPTD. Perbenihan Kebun Dinas & Laboratorium Hayati Perkebunan', 325, 204);
+
+  const acts = getActivities();
+  const infoBarH = 150;
+  const hashtagH = 65;
+  const footerY = 2814;
+  const maxAllowableActH = 920;
+
+  const actLayout = calculateDynamicActivityLayout(acts, 2060, maxAllowableActH, "'Space Grotesk', Arial");
+  const actualActH = acts.length > 0 ? actLayout.totalNeededH : 0;
+  const actGap = acts.length > 0 ? 20 : 0;
+
+  const photoStartY = 330;
+  const photoBottomLimit = footerY - hashtagH - 15 - actualActH - actGap - infoBarH - 24;
+  const dynamicPhotoH = Math.max(700, photoBottomLimit - photoStartY);
+
+  const photoArea = { x: 50, y: photoStartY, w: 2060, h: dynamicPhotoH };
+  const count = Math.max(photos.length, 1);
+  const rects = calculatePhotoLayout(photos, count, photoArea.x, photoArea.y, photoArea.w, photoArea.h, 24);
+  currentPhotoRects = rects;
+
+  rects.forEach((r, idx) => {
+    renderPhotoCard(r, idx, photos[idx], 20, '#38bdf8', 4, 'rgba(56, 189, 248, 0.25)');
+  });
+
+  renderFloatingBerakhlak(photoArea);
+
+  let cy = photoArea.y + photoArea.h + 24;
+
+  rr(50, cy, 2060, infoBarH, 20);
+  ctx.fillStyle = '#1e293b'; ctx.fill();
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+  rr(50, cy, 2060, infoBarH, 20); ctx.stroke();
+
+  const neonGrad = ctx.createLinearGradient(50, cy, 50, cy + infoBarH);
+  neonGrad.addColorStop(0, '#38bdf8'); neonGrad.addColorStop(1, '#a855f7');
+  ctx.fillStyle = neonGrad; rr(50, cy, 14, infoBarH, 6); ctx.fill();
+
+  const dateStr = dateLabel($('date').value);
+  ctx.font = "800 38px 'Space Grotesk', Arial";
+  const dateW = ctx.measureText(dateStr).width + 60;
+  const dateX = 2110 - dateW - 20;
+
+  rr(dateX, cy + 30, dateW, 90, 16);
+  ctx.fillStyle = '#0f172a'; ctx.fill();
+  ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2;
+  rr(dateX, cy + 30, dateW, 90, 16); ctx.stroke();
+
+  ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(dateStr, dateX + dateW/2, cy + 75);
+
+  const maxGardenW = dateX - 120;
+  let gardenFontSize = 80;
+  ctx.font = "800 " + gardenFontSize + "px 'Space Grotesk', Arial";
+  while(ctx.measureText($('gardenName').value).width > maxGardenW && gardenFontSize > 36){
+    gardenFontSize -= 2;
+    ctx.font = "800 " + gardenFontSize + "px 'Space Grotesk', Arial";
+  }
+  ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText($('gardenName').value, 95, cy + 75);
+
+  let nextContentY = cy + infoBarH;
+  if(acts.length > 0){
+    const actStartY = cy + infoBarH + 20;
+    renderActivitiesSapphire(acts, 50, actStartY, 2060, actualActH, actLayout);
+    nextContentY = actStartY + actualActH;
+  }
+
+  renderAyoBangunNTT(50, nextContentY + 10, 2060, hashtagH, 2);
+  renderUnifiedFooter(footerY, 240, 2);
+}
+
+function renderActivitiesSapphire(acts, startX, startY, maxW, maxH, layout){
+  ctx.save();
+  rr(startX, startY, maxW, maxH, 20);
+  ctx.fillStyle = '#111827'; ctx.fill();
+  ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2;
+  rr(startX, startY, maxW, maxH, 20); ctx.stroke();
+  ctx.restore();
+
+  if(!acts || acts.length === 0) return;
+  const count = acts.length;
+  const innerPadX = layout.innerPadX, innerPadY = layout.innerPadY;
+  const usableW = maxW - (innerPadX * 2);
+  const paddingLeft = 44;
+  const optimalFont = layout.optimalFont;
+  const lineHeight = layout.lineHeight;
+  const itemGap = layout.itemGap;
+
+  let currentY = startY + innerPadY;
+
+  for(let i = 0; i < count; i++){
+    const itemX = startX + innerPadX;
+    const curItemH = layout.cardHeights[i] || Math.max(82, lineHeight + 36);
+    const itemY = currentY; const itemW = usableW;
+
+    ctx.save();
+    rr(itemX, itemY, itemW, curItemH, 16); ctx.fillStyle = '#1e293b'; ctx.fill();
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+    rr(itemX, itemY, itemW, curItemH, 16); ctx.stroke();
+
+    ctx.fillStyle = '#38bdf8';
+    rr(itemX + 16, itemY + (curItemH - 24)/2, 8, 24, 4); ctx.fill();
+    ctx.restore();
+
+    const lines = splitText(acts[i], layout.maxTextW, optimalFont, "'Space Grotesk', Arial", false);
+    let textStartY = itemY + (curItemH - lines.length * lineHeight) / 2;
+    ctx.save();
+    ctx.fillStyle = '#f1f5f9'; ctx.font = "600 " + optimalFont + "px 'Space Grotesk', Arial";
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    lines.forEach((l, lIdx) => ctx.fillText(l, itemX + paddingLeft, textStartY + lIdx * lineHeight));
+    ctx.restore();
+    currentY += curItemH + itemGap;
+  }
+}
+
+// TEMPLATE 3
+function drawTemplate3(){
+  ctx.fillStyle = '#faf6f0';
+  ctx.fillRect(0, 0, 2160, 3054);
+
+  ctx.strokeStyle = '#8c5828';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(40, 40, 2080, 2974);
+  ctx.strokeStyle = '#d4b996';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(52, 52, 2056, 2950);
+
+  const top = 70;
+  const logoSize = 220;
+  if(logo1Ready) contain(logo1, 80, top + 10, logoSize, logoSize);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#78350f';
+  ctx.font = "800 32px 'Cinzel', serif";
+  ctx.fillText('PEMERINTAH PROVINSI NUSA TENGGARA TIMUR', 330, top + 10);
+
+  ctx.fillStyle = '#451a03';
+  ctx.font = "900 68px 'Playfair Display', serif";
+  ctx.fillText('Dinas Pertanian & Ketahanan Pangan', 330, top + 56);
+
+  ctx.fillStyle = '#854d0e';
+  ctx.font = "600 38px 'Playfair Display', serif";
+  ctx.fillText('UPTD. Perbenihan Kebun Dinas & Laboratorium Hayati Perkebunan', 330, top + 148);
+
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(80, top + 225, 2000, 4);
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(80, top + 233, 2000, 1.5);
+
+  const acts = getActivities();
+  const hashtagH = 65;
+  const footerY = 2814;
+  const maxAllowableActH = 920;
+
+  const actLayout = calculateDynamicActivityLayout(acts, 2000, maxAllowableActH, "'Playfair Display', serif");
+  const actualActH = acts.length > 0 ? actLayout.totalNeededH : 0;
+  const actGap = acts.length > 0 ? 20 : 0;
+
+  const photoStartY = 340;
+  const infoHeaderH = 140;
+  const photoBottomLimit = footerY - hashtagH - 15 - actualActH - actGap - infoHeaderH - 20;
+  const dynamicPhotoH = Math.max(700, photoBottomLimit - photoStartY);
+
+  const photoArea = { x: 80, y: photoStartY, w: 2000, h: dynamicPhotoH };
+  const count = Math.max(photos.length, 1);
+  const rects = calculatePhotoLayout(photos, count, photoArea.x, photoArea.y, photoArea.w, photoArea.h, 20);
+  currentPhotoRects = rects;
+
+  rects.forEach((r, idx) => {
+    renderPhotoCard(r, idx, photos[idx], 8, '#ffffff', 8, 'rgba(120, 53, 15, 0.18)');
+  });
+
+  renderFloatingBerakhlak(photoArea);
+
+  let cy = photoArea.y + photoArea.h + 20;
+
+  const dateStr = dateLabel($('date').value);
+  ctx.save();
+  ctx.font = "800 36px 'Playfair Display', serif";
+  const dateW = ctx.measureText(dateStr).width + 60;
+  const dateX = 2080 - dateW;
+  rr(dateX, cy + 10, dateW, 80, 8);
+  ctx.fillStyle = '#78350f'; ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(dateStr, dateX + dateW/2, cy + 50);
+  ctx.restore();
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#9a3412';
+  ctx.font = "800 24px 'Cinzel', serif";
+  ctx.fillText('LOKASI KEBUN DINAS TERDAFTAR', 80, cy);
+
+  const maxGardenW = dateX - 120;
+  let gardenFontSize = 80;
+  ctx.font = "900 " + gardenFontSize + "px 'Playfair Display', serif";
+  while(ctx.measureText($('gardenName').value).width > maxGardenW && gardenFontSize > 36){
+    gardenFontSize -= 2;
+    ctx.font = "900 " + gardenFontSize + "px 'Playfair Display', serif";
+  }
+  ctx.fillStyle = '#431407';
+  ctx.fillText($('gardenName').value, 80, cy + 34);
+
+  ctx.fillStyle = '#d4b996';
+  ctx.fillRect(80, cy + 120, 2000, 3);
+
+  let nextContentY = cy + 138;
+  if(acts.length > 0){
+    renderActivitiesWarmSand(acts, 80, nextContentY, 2000, actualActH, actLayout);
+    nextContentY = nextContentY + actualActH;
+  }
+
+  renderAyoBangunNTT(80, nextContentY + 10, 2000, hashtagH, 3);
+  renderUnifiedFooter(footerY, 240, 3);
+}
+
+function renderActivitiesWarmSand(acts, startX, startY, maxW, maxH, layout){
+  ctx.save();
+  rr(startX, startY, maxW, maxH, 12);
+  ctx.fillStyle = '#f3ebe0'; ctx.fill();
+  ctx.strokeStyle = '#dbcabb'; ctx.lineWidth = 2;
+  rr(startX, startY, maxW, maxH, 12); ctx.stroke();
+  ctx.restore();
+
+  if(!acts || acts.length === 0) return;
+  const count = acts.length;
+  const innerPadX = layout.innerPadX, innerPadY = layout.innerPadY;
+  const usableW = maxW - (innerPadX * 2);
+  const paddingLeft = layout.paddingLeft;
+  const optimalFont = layout.optimalFont;
+  const lineHeight = layout.lineHeight;
+  const itemGap = layout.itemGap;
+
+  let currentY = startY + innerPadY;
+
+  for(let i = 0; i < count; i++){
+    const itemX = startX + innerPadX;
+    const curItemH = layout.cardHeights[i] || Math.max(82, lineHeight + 36);
+    const itemY = currentY; const itemW = usableW;
+
+    ctx.save();
+    rr(itemX, itemY, itemW, curItemH, 8); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = '#dfd2c4'; ctx.lineWidth = 1.8;
+    rr(itemX, itemY, itemW, curItemH, 8); ctx.stroke();
+
+    ctx.fillStyle = '#b45309';
+    rr(itemX, itemY, 8, curItemH, 3); ctx.fill();
+    ctx.restore();
+
+    const lines = splitText(acts[i], layout.maxTextW, optimalFont, "'Playfair Display', serif", false);
+    let textStartY = itemY + (curItemH - lines.length * lineHeight) / 2;
+    ctx.save();
+    ctx.fillStyle = '#451a03'; ctx.font = "600 " + optimalFont + "px 'Playfair Display', serif";
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    lines.forEach((l, lIdx) => ctx.fillText(l, itemX + paddingLeft, textStartY + lIdx * lineHeight));
+    ctx.restore();
+    currentY += curItemH + itemGap;
+  }
+}
+
+function draw(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if(currentTemplate === 1) drawTemplate1();
+  else if(currentTemplate === 2) drawTemplate2();
+  else if(currentTemplate === 3) drawTemplate3();
+}
+
+// =========================================================================
+// INTERACTIVE DRAGGING / PANNING & ZOOMING PADA KANVAS
+// =========================================================================
+function getCanvasCoordinates(e){
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  let clientX = e.clientX;
+  let clientY = e.clientY;
+  if(e.touches && e.touches.length > 0){
+    clientX = e.touches[0].clientX;
+    clientY = e.touches[0].clientY;
+  }
+  return {
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top) * scaleY
+  };
+}
+
+function findPhotoIndexAt(x, y){
+  for(let i = 0; i < currentPhotoRects.length; i++){
+    const r = currentPhotoRects[i];
+    if(x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h){
+      return i;
+    }
+  }
+  return -1;
+}
+
+canvas.addEventListener('wheel', (e) => {
+  const pos = getCanvasCoordinates(e);
+  const idx = findPhotoIndexAt(pos.x, pos.y);
+  if(idx !== -1 && photos[idx]){
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.08 : -0.08;
+    photos[idx].zoom = Math.max(1.0, Math.min(3.5, (photos[idx].zoom || 1.0) + delta));
+    renderThumbs();
+    draw();
+  }
+}, { passive: false });
+
+function handleDragStart(e){
+  if(e.touches && e.touches.length === 2){
+    const pos1 = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    const pos2 = { x: e.touches[1].clientX, y: e.touches[1].clientY };
+    initialPinchDistance = Math.hypot(pos2.x - pos1.x, pos2.y - pos1.y);
+    const midX = (pos1.x + pos2.x) / 2;
+    const midY = (pos1.y + pos2.y) / 2;
+    const canvasPos = getCanvasCoordinates({ clientX: midX, clientY: midY });
+    const idx = findPhotoIndexAt(canvasPos.x, canvasPos.y);
+    if(idx !== -1 && photos[idx]){
+      draggedPhotoIndex = idx;
+      initialPinchZoom = photos[idx].zoom || 1.0;
+    }
+    return;
+  }
+
+  const pos = getCanvasCoordinates(e);
+  const idx = findPhotoIndexAt(pos.x, pos.y);
+  if(idx !== -1 && photos[idx]){
+    isDraggingPhoto = true;
+    draggedPhotoIndex = idx;
+    dragStartX = pos.x;
+    dragStartY = pos.y;
+    initialPhotoOffsetX = photos[idx].offsetX || 0;
+    initialPhotoOffsetY = photos[idx].offsetY || 0;
+    canvas.classList.add('dragging');
+  }
+}
+
+function handleDragMove(e){
+  if(e.touches && e.touches.length === 2 && initialPinchDistance !== null && draggedPhotoIndex !== -1 && photos[draggedPhotoIndex]){
+    e.preventDefault();
+    const pos1 = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    const pos2 = { x: e.touches[1].clientX, y: e.touches[1].clientY };
+    const currentDist = Math.hypot(pos2.x - pos1.x, pos2.y - pos1.y);
+    const zoomRatio = currentDist / initialPinchDistance;
+    photos[draggedPhotoIndex].zoom = Math.max(1.0, Math.min(3.5, initialPinchZoom * zoomRatio));
+    draw();
+    return;
+  }
+
+  if(!isDraggingPhoto || draggedPhotoIndex === -1 || !photos[draggedPhotoIndex]) return;
+  const pos = getCanvasCoordinates(e);
+  const dx = pos.x - dragStartX;
+  const dy = pos.y - dragStartY;
+  
+  photos[draggedPhotoIndex].offsetX = initialPhotoOffsetX + dx;
+  photos[draggedPhotoIndex].offsetY = initialPhotoOffsetY + dy;
+  draw();
+}
+
+function handleDragEnd(){
+  initialPinchDistance = null;
+  if(isDraggingPhoto){
+    isDraggingPhoto = false;
+    draggedPhotoIndex = -1;
+    canvas.classList.remove('dragging');
+  }
+}
+
+canvas.addEventListener('mousedown', handleDragStart);
+window.addEventListener('mousemove', handleDragMove);
+window.addEventListener('mouseup', handleDragEnd);
+
+canvas.addEventListener('touchstart', (e) => { handleDragStart(e); if(isDraggingPhoto || (e.touches && e.touches.length === 2)) e.preventDefault(); }, { passive: false });
+window.addEventListener('touchmove', (e) => { if(isDraggingPhoto || (e.touches && e.touches.length === 2)) { handleDragMove(e); e.preventDefault(); } }, { passive: false });
+window.addEventListener('touchend', handleDragEnd);
+
+// =========================================================================
+// SINKRONISASI GOOGLE DRIVE & UNDUH OTOMATIS
+// =========================================================================
+function getOptimizedJpeg(){
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = 1200;
+  tempCanvas.height = 1696;
+  const tCtx = tempCanvas.getContext('2d');
+  tCtx.drawImage(canvas, 0, 0, 1200, 1696);
+  return tempCanvas.toDataURL('image/jpeg', 0.80);
+}
+
+// Fungsi Download PNG Lokal
+function triggerDownloadPNG(){
+  const gardenVal = $('gardenName').value || 'Kebun';
+  const cleanGarden = gardenVal.replace(/[^a-zA-Z0-9]/g, '_');
+  const dateVal = $('date').value || 'kegiatan';
+  
+  const link = document.createElement('a');
+  link.download = `Kolase_${cleanGarden}_${dateVal}.png`;
+  link.href = canvas.toDataURL('image/png');
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// Fungsi Gabungan: Simpan ke G-Drive & Download PNG
+function saveAndDownloadAction(){
+  draw();
+
+  // 1. Langsung unduh file PNG HD ke perangkat
+  triggerDownloadPNG();
+
+  // 2. Unggah ke Google Drive
+  const gardenVal = $('gardenName').value;
+  const dateVal = $('date').value || new Date().toISOString().slice(0,10);
+  const [yearVal, monthVal, dayVal] = dateVal.split('-');
+
+  showStatusAlert(`⏳ Gambar berhasil diunduh. Sedang mengarsipkan ke G-Drive (${gardenVal})...`, 'loading', 0);
+  const imageBase64 = getOptimizedJpeg();
+
+  const payload = {
+    action: "save",
+    garden: gardenVal,
+    date: dateVal,
+    year: yearVal,
+    month: monthVal,
+    day: dayVal,
+    image: imageBase64,
+    author: (currentUser && currentUser.name) ? currentUser.name : 'Petugas'
+  };
+
+  fetch(GDRIVE_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload)
+  }).then(() => {
+    showStatusAlert(`✅ Sukses! Kolase terunduh & tersimpan di G-Drive folder: ${gardenVal} > ${yearVal} > Bulan ${monthVal}!`, 'success', 6500);
+  }).catch((err) => {
+    showStatusAlert('Kolase telah terunduh, namun gagal tersinkron ke Drive: ' + err.message, 'error');
+  });
+}
+
+function loadArchive(forceShowAll = false){
+  let box = $('archiveList'); 
+  box.innerHTML = '<div class="text-xs text-brand-700 text-center py-4 font-semibold flex items-center justify-center gap-2"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memuat arsip dari Google Drive...</span></div>';
+  if(window.lucide) { lucide.createIcons(); }
+
+  let year = Number($('archiveYear').value);
+  let monthStr = $('archiveMonth').value;
+  let gardenFilter = (currentUser && currentUser.role === 'pegawai') ? currentUser.garden : $('archiveGarden').value;
+
+  fetch(GDRIVE_SCRIPT_URL, {
+    method: 'GET'
+  }).then(res => res.json()).then(data => {
+    box.innerHTML = '';
+    if(!data || !data.archives || data.archives.length === 0){
+      box.innerHTML = '<div class="text-xs text-slate-500 p-4 text-center bg-white rounded-2xl border border-slate-200">Belum ada file arsip ditemukan di Google Drive.</div>';
+      return;
+    }
+
+    cachedArchives = data.archives;
+
+    let list = data.archives;
+    if(!forceShowAll){
+      list = data.archives.filter(x => {
+        const matchMonth = (monthStr === 'all') || (Number(x.month) === Number(monthStr));
+        const matchYear = !year || (Number(x.year) === year);
+        const matchGarden = (gardenFilter === 'all') || (x.garden && x.garden.toLowerCase().includes(gardenFilter.toLowerCase().replace(/kab\.|kabupaten/g, '').trim())) || (x.garden === gardenFilter);
+        return matchMonth && matchYear && matchGarden;
+      });
+    }
+
+    if(list.length === 0){
+      box.innerHTML = `
+        <div class="p-4 bg-white rounded-2xl border border-slate-200 text-center space-y-2">
+          <div class="text-xs text-slate-600 font-medium">Tidak ada arsip untuk filter yang dipilih (${data.archives.length} file total di Drive).</div>
+          <button type="button" onclick="loadArchive(true)" class="btn-press px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold border border-brand-200">
+            Tampilkan Semua (${data.archives.length} Kolase)
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    const isAdmin = currentUser && currentUser.role === 'admin';
+
+    list.forEach(item => {
+      let div = document.createElement('div'); 
+      div.className = 'p-3.5 bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-200';
+      
+      let deleteButtonHtml = isAdmin 
+        ? `<button type="button" class="btn-press col-span-2 py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold border border-rose-200 flex items-center justify-center gap-1.5 transition-colors" onclick="deleteArchiveItem('${item.id}', '${item.garden}', '${item.date}')"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus Arsip (Admin)</span></button>` 
+        : '';
+
+      div.innerHTML = `
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div>
+            <h5 class="text-xs font-bold text-slate-800">${item.garden || 'Kebun Dinas'}</h5>
+            <span class="text-[10px] font-medium text-slate-400">Tanggal: ${item.date} (${item.year})</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[9px] font-bold border border-emerald-200">Drive</span>
+        </div>
+        <img src="${item.image}" alt="Pratinjau Arsip" class="w-full h-auto rounded-xl border border-slate-200 mb-3 object-cover max-h-48 bg-slate-100" onerror="this.src='${item.viewUrl}'; this.className='hidden';">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="btn-press py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all" onclick="directDownloadArchive('${item.image}', '${item.garden}', '${item.date}')">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Unduh HD</span>
+          </button>
+          <button type="button" class="btn-press py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all" onclick="window.open('${item.viewUrl}', '_blank')">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>Buka di Drive</span>
+          </button>
+          ${deleteButtonHtml}
+        </div>
+      `;
+      box.appendChild(div);
+    });
+    if(window.lucide) { lucide.createIcons(); }
+  }).catch(err => {
+    box.innerHTML = `
+      <div class="p-4 bg-rose-50 rounded-2xl border border-rose-200 text-center space-y-2">
+        <div class="text-xs text-rose-700 font-semibold">Gagal memuat arsip: ${err.message || 'Koneksi ke script terhalang'}</div>
+        <div class="text-[10px] text-rose-600">Pastikan Deploy Google Apps Script diatur ke <b>Siapa Saja (Anyone)</b>.</div>
+        <button type="button" onclick="loadArchive()" class="btn-press px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm">
+          Coba Lagi
+        </button>
+      </div>
+    `;
+  });
+}
+
+function deleteArchiveItem(fileId, gardenName, dateStr){
+  if (!confirm(`Yakin ingin menghapus arsip ${gardenName} (${dateStr}) secara permanen dari Google Drive?`)) {
+    return;
+  }
+
+  showStatusAlert('⏳ Sedang menghapus file dari Google Drive...', 'loading', 0);
+
+  fetch(GDRIVE_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({
+      action: "delete",
+      id: fileId
+    })
+  }).then(() => {
+    showStatusAlert('✅ Arsip BERHASIL dihapus dari Google Drive!', 'success', 5000);
+    setTimeout(loadArchive, 2500);
+  }).catch((err) => {
+    showStatusAlert('Gagal menghapus: ' + err.message, 'error');
+  });
+}
+
+function directDownloadArchive(imageUrl, gardenName, dateStr){
+  showStatusAlert('Mengunduh gambar arsip...', 'loading', 2500);
+  fetch(imageUrl)
+    .then(response => response.blob())
+    .then(blob => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const cleanGarden = (gardenName || 'Kebun').replace(/[^a-zA-Z0-9]/g, '_');
+      a.download = `Kolase_${cleanGarden}_${dateStr || 'arsip'}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      showStatusAlert('✅ Berhasil mengunduh gambar arsip!', 'success');
+    })
+    .catch(() => {
+      const a = document.createElement('a');
+      a.href = imageUrl;
+      a.target = '_blank';
+      a.download = `Kolase_${dateStr || 'arsip'}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+}
+
+function fillYears(){
+  let y = $('archiveYear'); 
+  y.innerHTML = '';
+  let now = new Date().getFullYear();
+  for(let i = 2025; i <= now + 5; i++){
+    let o = document.createElement('option'); o.value = i; o.textContent = i;
+    y.appendChild(o);
+  }
+  y.value = now;
+  $('archiveMonth').value = 'all';
+}
+
+// EVENT LISTENER TOMBOL TUNGGAL (SIMPAN & UNDUH)
+$('saveAndDownloadBtn').addEventListener('click', saveAndDownloadAction);
+
+$('gardenName').addEventListener('change', draw);
+$('date').addEventListener('input', draw);
+$('showArchive').addEventListener('click', () => loadArchive(false));
+
+window.addEventListener('DOMContentLoaded', () => {
+  fillYears();
+  addActivityItem();
+  checkSavedSession();
+  draw();
+});
+
+if (document.readyState === "complete" || document.readyState === "interactive") {
+  fillYears();
+  addActivityItem();
+  checkSavedSession();
+  draw();
+}
+</script>
+</body>
+</html>
